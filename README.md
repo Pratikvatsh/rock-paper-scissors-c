@@ -1,33 +1,58 @@
 # Rock Paper Scissors in C
 
-A terminal game where you play three rounds against the computer. The source uses loops, input validation, arrays, and modular arithmetic to decide each round.
+[![CI](https://github.com/Pratikvatsh/rock-paper-scissors-c/actions/workflows/ci.yml/badge.svg)](https://github.com/Pratikvatsh/rock-paper-scissors-c/actions/workflows/ci.yml)
+
+A terminal game in C. You play three rounds against the computer and get a final score. The program checks its input: letters and numbers outside 0 to 2 are rejected without using up a round, and if the input runs out mid-game it stops cleanly instead of looping.
 
 ## Build and play
-
-You need a C compiler such as GCC.
 
 ```bash
 git clone https://github.com/Pratikvatsh/rock-paper-scissors-c.git
 cd rock-paper-scissors-c
-gcc -std=c11 -Wall -Wextra RPS.c -o rps
+gcc -std=c11 -Wall -Wextra -Werror -pedantic RPS.c -o rps
 ./rps
 ```
 
-On Windows with GCC installed:
+On Windows, build `rps.exe` with the same command and run `.\rps.exe`.
 
-```powershell
-gcc -std=c11 -Wall -Wextra RPS.c -o rps.exe
-.\rps.exe
+## A sample game
+
+The computer picks at random, so your game will play out differently.
+
+```text
+Welcome to the stone, paper, scissors game!
+Enter 0 for Stone, 1 for Paper, or 2 for Scissors.
+Round 1: Enter your choice: x
+Invalid choice. Please enter 0 for Stone, 1 for Paper, or 2 for Scissors.
+Round 1: Enter your choice: 0
+You chose Stone, the computer chose Scissors.
+You win!
+Round 2: Enter your choice: 1
+You chose Paper, the computer chose Stone.
+You win!
+Round 3: Enter your choice: 2
+You chose Scissors, the computer chose Scissors.
+It's a tie!
+
+Final score: You 2, Computer 0, Ties 1
+You won the match!
+Thank you for playing!
 ```
 
-## Rules
+## How a round is decided
 
-Enter `0` for rock (displayed as Stone), `1` for paper, or `2` for scissors. Invalid entries are retried without using a round. The computer chooses a move using `rand()`, seeded when the program starts. Each round reports a win, loss, or tie.
+The moves are numbered in a cycle: 0 is rock (shown as Stone), 1 is paper and 2 is scissors. Each move beats the one before it, and 0 beats 2. One expression scores the round:
 
-## How the result is calculated
+```c
+(player - computer + 3) % 3   // 0 = tie, 1 = you win, 2 = computer wins
+```
 
-Moves are encoded in cyclic order. `(player - computer + 3) % 3` returns `0` for a tie, `1` for a player win, and `2` for a computer win.
+The `+ 3` keeps the left side from going negative, because `%` in C can return a negative result.
 
-## Scope
+## Tests
 
-This is a small C learning project. It reports individual round results and does not maintain an overall match score. Build the executable from `RPS.c` for your own platform.
+```bash
+sh tests/run.sh ./rps
+```
+
+The script feeds the game scripted input and checks what it prints. It covers three normal rounds, letters, out-of-range numbers, input that ends after one round, and a bad last line with no newline. It also checks that exactly three rounds are played. GitHub Actions builds the game with warnings treated as errors and runs these tests on Ubuntu and macOS.
